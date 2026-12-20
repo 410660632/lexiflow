@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexiFlow｜即時翻譯與互動生詞工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f5f4;
+      --bg-glow-1: rgba(29, 78, 86, 0.12);
+      --bg-glow-2: rgba(224, 122, 95, 0.12);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-sub: #f8faf9;
+      --primary: #1a4b54;
+      --primary-hover: #133940;
+      --primary-soft: #e4eff0;
+      --accent: #e07a5f;
+      --accent-hover: #c96246;
+      --accent-soft: #fdf0ec;
+      --success: #2a9d8f;
+      --text: #182226;
+      --muted: #607078;
+      --border: rgba(24, 34, 38, 0.1);
+      --radius: 18px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(20, 48, 54, 0.08);
+      --shadow-sm: 0 4px 12px rgba(20, 48, 54, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f171a;
+      --bg-glow-1: rgba(42, 157, 143, 0.16);
+      --bg-glow-2: rgba(224, 122, 95, 0.14);
+      --surface: rgba(22, 33, 38, 0.85);
+      --surface-solid: #182429;
+      --surface-sub: #121c20;
+      --primary: #5cc1c9;
+      --primary-hover: #7ad1d8;
+      --primary-soft: rgba(92, 193, 201, 0.14);
+      --accent: #ea886e;
+      --accent-hover: #f29d86;
+      --accent-soft: rgba(234, 136, 110, 0.16);
+      --text: #eaf1f3;
+      --muted: #8ea3ab;
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 10% 10%, var(--bg-glow-1) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, var(--bg-glow-2) 0px, transparent 45%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* 頂部毛玻璃導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 通用按鈕 */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-primary { color: #0e1c20; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), #d6684b);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(224, 122, 95, 0.3);
+    }
+    .btn-accent:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-ghost {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-icon {
+      padding: 6px 10px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-icon:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* 主工作區 */
+    main {
+      max-width: 1260px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .pill-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    .dot.loading {
+      background: var(--accent);
+      animation: pulse 0.9s infinite alternate;
+    }
+    @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+
+    /* 情境範本列 */
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    /* 輸入區 */
+    .input-wrap {
+      position: relative;
+    }
+    textarea {
+      width: 100%;
+      min-height: 124px;
+      padding: 15px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-solid);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+      transition: all 0.2s;
+    }
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .speed-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-sub);
+    }
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .speed-btn.active { color: #0e1c20; }
+
+    /* 翻譯結果與互動選詞區 */
+    .result-panel {
+      margin-top: 18px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .label-xs {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .translated-output {
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--text);
+      min-height: 30px;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    /* 互動單字方塊 */
+    .token-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      line-height: 1.7;
+    }
+    .word-token {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.93rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .word-token:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(224, 122, 95, 0.16);
+    }
+    .word-token.saved {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .word-token.saved::after {
+      content: "✓";
+      margin-left: 5px;
+      font-size: 0.75rem;
+    }
+
+    /* 自訂片語輸入 */
+    .custom-phrase-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .custom-phrase-bar input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .custom-phrase-bar input:focus { border-color: var(--accent); }
+
+    /* 右側：熟記進度條 */
+    .progress-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* 搜尋與篩選 */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--surface-solid);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 生詞卡片清單 */
+    .vocab-list {
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+    .vocab-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      transition: all 0.2s;
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .vocab-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .vocab-card.mastered { opacity: 0.65; }
+    .vocab-card.mastered .v-word { text-decoration: line-through; }
+
+    .v-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .v-word-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .v-word { font-weight: 700; font-size: 1.02rem; color: var(--primary); }
+    .v-actions button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 8px;
+      transition: color 0.15s;
+    }
+    .v-actions button:hover { color: var(--accent); }
+    .v-meaning { font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; }
+    .v-context {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--surface-sub);
+      border-left: 3px solid var(--primary);
+      padding: 4px 8px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+    .v-note {
+      width: 100%;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .v-note:focus { border-style: solid; border-color: var(--primary); }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .empty-icon { font-size: 2rem; margin-bottom: 8px; opacity: 0.6; }
+
+    /* 3D 翻轉抽認卡 Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 22, 26, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+    .flip-scene {
+      perspective: 1000px;
+      width: 100%;
+      height: 220px;
+      margin: 18px 0;
+      cursor: pointer;
+    }
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      border: 2px solid var(--border);
+    }
+    .flip-front {
+      background: linear-gradient(145deg, var(--surface-sub), var(--surface-solid));
+    }
+    .flip-back {
+      background: linear-gradient(145deg, var(--primary-soft), var(--surface-solid));
+      border-color: var(--primary);
+      transform: rotateY(180deg);
+    }
+    .fc-word { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .fc-sub { font-size: 0.8rem; color: var(--muted); }
+    .fc-meaning { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .fc-context { font-size: 0.82rem; color: var(--muted); font-style: italic; }
+
+    /* Toast 通知 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #182429;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 300;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部工具列 -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        LexiFlow
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" id="swapLangBtn">⇄ 英 → 中</button>
+        <button class="btn btn-accent btn-sm" id="startReviewBtn">🎴 3D 翻牌複習</button>
+        <button class="btn-icon" id="themeToggleBtn" title="切換深淺模式">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <!-- 左側：即時翻譯與互動斷詞 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="inputHeading">英文輸入</h2>
+          <span class="pill-status"><span class="dot" id="statusDot"></span><span id="statusText">就緒</span></span>
+        </div>
+
+        <div class="chips-row">
+          <button class="chip" data-text="Two eggs sunny-side up with sourdough toast and sautéed spinach.">🍳 美式菜單</button>
+          <button class="chip" data-text="The tenant shall pay a refundable security deposit before moving in. Subletting is prohibited.">🏠 租屋合約</button>
+          <button class="chip" data-text="Take two capsules every 6 hours as needed for pain relief. Non-drowsy formula.">💊 成藥說明</button>
+          <button class="chip" data-text="Please find the revised agenda attached and let me know if you have any concerns.">💼 職場信件</button>
+          <button class="chip" data-text="Boarding will begin shortly at Gate B12. Please keep your boarding pass handy.">✈️ 機場廣播</button>
+        </div>
+
+        <div class="input-wrap">
+          <textarea id="sourceInput" placeholder="輸入或貼上英文句子，停頓後自動翻譯...">Two eggs sunny-side up with sourdough toast and sautéed spinach.</textarea>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="speakSourceBtn">🔊 朗讀</button>
+            <div class="speed-toggle" title="調整朗讀語速">
+              <button class="speed-btn" data-rate="0.7">0.7x</button>
+              <button class="speed-btn active" data-rate="1.0">1.0x</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="clearBtn">清除</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="translateBtn">立即翻譯</button>
+        </div>
+
+        <div class="result-panel">
+          <div class="sub-header">
+            <span class="label-xs" id="outputLabel">中文即時翻譯</span>
+            <button class="btn btn-ghost btn-sm" id="copyBtn">📋 複製譯文</button>
+          </div>
+          <div class="translated-output" id="translatedOutput">翻譯中⋯⋯</div>
+
+          <div class="sub-header">
+            <span class="label-xs">點擊不熟悉的單字，一鍵收藏到右側筆記本</span>
+          </div>
+          <div class="token-area" id="tokenArea"></div>
+
+          <div class="custom-phrase-bar">
+            <input type="text" id="customPhraseInput" placeholder="手動收藏片語（例如：sunny-side up 或 security deposit）" />
+            <button class="btn btn-accent btn-sm" id="addCustomBtn">＋ 加入</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側：生詞本與熟記進度 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">我的生詞本</h2>
+          <span class="pill-status" id="vocabCount">0 個詞語</span>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-top">
+            <span>熟記進度</span>
+            <span id="progressText">0% (0 / 0)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="search-bar">
+          <input type="text" class="search-input" id="searchInput" placeholder="搜尋單字、中文或筆記..." />
+          <button class="btn btn-ghost btn-sm" id="exportCsvBtn">匯出 CSV</button>
+          <button class="btn btn-ghost btn-sm" id="clearVocabBtn">清空</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-filter="all">全部</button>
+          <button class="tab-btn" data-filter="learning">學習中</button>
+          <button class="tab-btn" data-filter="mastered">已熟記</button>
+        </div>
+
+        <div class="vocab-list" id="vocabList">
+          <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            還沒有收藏的生詞<br>點擊左側句子裡的單字，馬上開始建立！
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 3D 翻轉抽認卡 Modal -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom:0;">
+        <h3 class="card-title">3D 翻牌複習</h3>
+        <span class="pill-status" id="fcProgress">1 / 1</span>
+      </div>
+
+      <div class="flip-scene" id="flipScene" title="點擊或按空白鍵翻牌">
+        <div class="flip-card" id="flipCard">
+          <div class="flip-face flip-front">
+            <div class="fc-word" id="fcWord">word</div>
+            <div class="fc-sub">點擊卡片或按空白鍵翻面</div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="fc-meaning" id="fcMeaning">中文意思</div>
+            <div class="fc-context" id="fcContext"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="fcSpeakBtn">🔊 聽發音</button>
+        <button class="btn btn-primary btn-sm" id="fcMasterBtn">✓ 標記熟記</button>
+        <button class="btn btn-accent btn-sm" id="fcNextBtn">下一個 →</button>
+        <button class="btn btn-ghost btn-sm" id="closeModalBtn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast">已加入生詞本</div>
+
+  <script>
+    const sourceInput = document.getElementById('sourceInput');
+    const translatedOutput = document.getElementById('translatedOutput');
+    const tokenArea = document.getElementById('tokenArea');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const vocabListEl = document.getElementById('vocabList');
+    const vocabCountEl = document.getElementById('vocabCount');
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+    const searchInput = document.getElementById('searchInput');
+    const customPhraseInput = document.getElementById('customPhraseInput');
+
+    let vocabList = JSON.parse(localStorage.getItem('lexiflow_vocab') || '[]');
+    let direction = 'en|zh-TW';
+    let currentFilter = 'all';
+    let speechRate = 1.0;
+    let debounceTimer = null;
+    let lastEnglishText = '';
+
+    // Toast 提示
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // 深淺模式切換
+    const savedTheme = localStorage.getItem('lexiflow_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeToggleBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('lexiflow_theme', next);
+      e.target.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    // 語速切換
+    document.querySelectorAll('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        speechRate = parseFloat(btn.dataset.rate);
+        showToast(`朗讀語速已設為 ${speechRate}x`);
+      });
+    });
+
+    // TTS 發音
+    function speakText(text, lang = 'en-US') {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = speechRate;
+      window.speechSynthesis.speak(u);
+    }
+
+    // 翻譯 API (MyMemory)
+    async function translateText(text, langPair) {
+      const cleaned = text.trim();
+      if (!cleaned) return '';
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleaned)}&langpair=${langPair}`);
+        const data = await res.json();
+        return data?.responseData?.translatedText || '（無法取得翻譯）';
+      } catch {
+        return '（連線異常，請檢查網路）';
+      }
+    }
+
+    async function runTranslation() {
+      const text = sourceInput.value.trim();
+      if (!text) {
+        translatedOutput.textContent = '請輸入文字⋯⋯';
+        tokenArea.innerHTML = '';
+        statusText.textContent = '等待輸入';
+        statusDot.classList.remove('loading');
+        return;
+      }
+      statusText.textContent = '翻譯中...';
+      statusDot.classList.add('loading');
+      const result = await translateText(text, direction);
+      translatedOutput.textContent = result;
+      statusText.textContent = '已翻譯';
+      statusDot.classList.remove('loading');
+
+      lastEnglishText = direction === 'en|zh-TW' ? text : result;
+      renderTokens(lastEnglishText);
+    }
+
+    function renderTokens(engText) {
+      tokenArea.innerHTML = '';
+      if (!engText) return;
+      const tokens = engText.match(/[A-Za-zÀ-ÿ]+(?:['-][A-Za-zÀ-ÿ]+)*/g) || [];
+      tokens.forEach((word) => {
+        const el = document.createElement('span');
+        el.className = 'word-token';
+        el.textContent = word;
+        if (vocabList.some((i) => i.word.toLowerCase() === word.toLowerCase())) {
+          el.classList.add('saved');
+        }
+        el.addEventListener('click', () => addWordToVocab(word, engText));
+        tokenArea.appendChild(el);
+      });
+    }
+
+    async function addWordToVocab(rawWord, contextSentence = '') {
+      const word = rawWord.trim();
+      if (!word) return;
+      if (vocabList.some((i) => i.word.toLowerCase() === word.toLowerCase())) {
+        showToast(`「${word}」已經收藏過囉！`);
+        return;
+      }
+      const item = {
+        id: Date.now(),
+        word,
+        meaning: '查詢解釋中⋯⋯',
+        context: contextSentence || lastEnglishText,
+        note: '',
+        mastered: false
+      };
+      vocabList.unshift(item);
+      saveAndRenderVocab();
+      renderTokens(lastEnglishText);
+      showToast(`✦ 已收藏「${word}」`);
+
+      item.meaning = await translateText(word, 'en|zh-TW');
+      saveAndRenderVocab();
+    }
+
+    function saveAndRenderVocab() {
+      localStorage.setItem('lexiflow_vocab', JSON.stringify(vocabList));
+      const total = vocabList.length;
+      const masteredCount = vocabList.filter((i) => i.mastered).length;
+      const pct = total ? Math.round((masteredCount / total) * 100) : 0;
+
+      vocabCountEl.textContent = `${total} 個詞語`;
+      progressText.textContent = `${pct}% (${masteredCount} / ${total})`;
+      progressFill.style.width = `${pct}%`;
+
+      const keyword = searchInput.value.trim().toLowerCase();
+      const filtered = vocabList.filter((item) => {
+        if (currentFilter === 'learning' && item.mastered) return false;
+        if (currentFilter === 'mastered' && !item.mastered) return false;
+        if (keyword) {
+          return (
+            item.word.toLowerCase().includes(keyword) ||
+            item.meaning.toLowerCase().includes(keyword) ||
+            (item.note || '').toLowerCase().includes(keyword)
+          );
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        vocabListEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div>${total === 0 ? '還沒有收藏的生詞<br>點擊左側句子裡的單字，馬上開始建立！' : '找不到符合條件的詞語。'}</div>`;
+        return;
+      }
+
+      vocabListEl.innerHTML = '';
+      filtered.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = `vocab-card ${item.mastered ? 'mastered' : ''}`;
+        card.innerHTML = `
+          <div class="v-top">
+            <div class="v-word-group">
+              <span class="v-word">${esc(item.word)}</span>
+              <button class="btn-icon" style="padding:2px 6px;font-size:0.76rem;" title="發音" onclick="speakText('${escJs(item.word)}')">🔊</button>
+            </div>
+            <div class="v-actions">
+              <button onclick="toggleMastered(${item.id})">${item.mastered ? '取消熟記' : '熟記'}</button>
+              <button onclick="deleteVocab(${item.id})">刪除</button>
+            </div>
+          </div>
+          <div class="v-meaning">${esc(item.meaning)}</div>
+          ${item.context ? `<div class="v-context">${esc(item.context)}</div>` : ''}
+          <input class="v-note" type="text" value="${esc(item.note || '')}" placeholder="寫下自己的記憶筆記..." onchange="updateNote(${item.id}, this.value)" />
+        `;
+        vocabListEl.appendChild(card);
+      });
+    }
+
+    window.toggleMastered = (id) => {
+      const t = vocabList.find((i) => i.id === id);
+      if (t) {
+        t.mastered = !t.mastered;
+        saveAndRenderVocab();
+        showToast(t.mastered ? `✓ 已熟記「${t.word}」` : `已移回學習中`);
+      }
+    };
+    window.deleteVocab = (id) => {
+      vocabList = vocabList.filter((i) => i.id !== id);
+      saveAndRenderVocab();
+      renderTokens(lastEnglishText);
+      showToast('已刪除詞語');
+    };
+    window.updateNote = (id, note) => {
+      const t = vocabList.find((i) => i.id === id);
+      if (t) { t.note = note; localStorage.setItem('lexiflow_vocab', JSON.stringify(vocabList)); showToast('筆記已儲存'); }
+    };
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const escJs = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+    // 切換翻譯方向
+    document.getElementById('swapLangBtn').addEventListener('click', (e) => {
+      if (direction === 'en|zh-TW') {
+        direction = 'zh-TW|en';
+        e.target.textContent = '⇄ 中 → 英';
+        document.getElementById('inputHeading').textContent = '中文輸入';
+        document.getElementById('outputLabel').textContent = '英文即時翻譯';
+      } else {
+        direction = 'en|zh-TW';
+        e.target.textContent = '⇄ 英 → 中';
+        document.getElementById('inputHeading').textContent = '英文輸入';
+        document.getElementById('outputLabel').textContent = '中文即時翻譯';
+      }
+      runTranslation();
+    });
+
+    document.getElementById('speakSourceBtn').addEventListener('click', () => {
+      speakText(sourceInput.value.trim(), direction === 'en|zh-TW' ? 'en-US' : 'zh-TW');
+    });
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(translatedOutput.textContent);
+      showToast('📋 已複製譯文');
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      sourceInput.value = '';
+      runTranslation();
+    });
+    document.getElementById('translateBtn').addEventListener('click', runTranslation);
+
+    document.getElementById('addCustomBtn').addEventListener('click', () => {
+      addWordToVocab(customPhraseInput.value, lastEnglishText);
+      customPhraseInput.value = '';
+    });
+    customPhraseInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { addWordToVocab(customPhraseInput.value, lastEnglishText); customPhraseInput.value = ''; }
+    });
+
+    document.querySelectorAll('.chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (direction !== 'en|zh-TW') document.getElementById('swapLangBtn').click();
+        sourceInput.value = btn.dataset.text;
+        runTranslation();
+      });
+    });
+
+    searchInput.addEventListener('input', saveAndRenderVocab);
+    document.querySelectorAll('.tab-btn').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        saveAndRenderVocab();
+      });
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!vocabList.length) return showToast('目前沒有生詞可匯出');
+      const rows = ['Word,Meaning,Context,Note,Mastered'].concat(vocabList.map((i) =>
+        `"${(i.word||'').replace(/"/g,'""')}","${(i.meaning||'').replace(/"/g,'""')}","${(i.context||'').replace(/"/g,'""')}","${(i.note||'').replace(/"/g,'""')}","${i.mastered?'Yes':'No'}"`
+      ));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'lexiflow_vocab.csv';
+      a.click();
+      showToast('已匯出 CSV 檔案');
+    });
+
+    document.getElementById('clearVocabBtn').addEventListener('click', () => {
+      if (vocabList.length && confirm('確定要清空所有生詞紀錄嗎？')) {
+        vocabList = [];
+        saveAndRenderVocab();
+        renderTokens(lastEnglishText);
+        showToast('已清空生詞本');
+      }
+    });
+
+    // 3D 翻牌複習
+    let deck = [];
+    let deckIdx = 0;
+    const modal = document.getElementById('reviewModal');
+    const flipCard = document.getElementById('flipCard');
+
+    function renderCard() {
+      const c = deck[deckIdx];
+      document.getElementById('fcProgress').textContent = `${deckIdx + 1} / ${deck.length}`;
+      document.getElementById('fcWord').textContent = c.word;
+      document.getElementById('fcMeaning').textContent = c.meaning;
+      document.getElementById('fcContext').textContent = c.context ? `原句：${c.context}` : '';
+      flipCard.classList.remove('flipped');
+    }
+
+    document.getElementById('startReviewBtn').addEventListener('click', () => {
+      deck = vocabList.filter((i) => !i.mastered);
+      if (!deck.length) deck = [...vocabList];
+      if (!deck.length) return showToast('請先在左側點擊收藏幾個單字！');
+      deckIdx = 0;
+      renderCard();
+      modal.classList.add('open');
+    });
+    document.getElementById('flipScene').addEventListener('click', () => flipCard.classList.toggle('flipped'));
+    document.getElementById('fcSpeakBtn').addEventListener('click', () => speakText(deck[deckIdx].word));
+    document.getElementById('fcNextBtn').addEventListener('click', () => {
+      deckIdx = (deckIdx + 1) % deck.length;
+      renderCard();
+    });
+    document.getElementById('fcMasterBtn').addEventListener('click', () => {
+      deck[deckIdx].mastered = true;
+      saveAndRenderVocab();
+      showToast(`✓ 已熟記「${deck[deckIdx].word}」`);
+      deckIdx = (deckIdx + 1) % deck.length;
+      renderCard();
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+
+    // 鍵盤快捷鍵（僅在複習視窗開啟時）
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      if (e.code === 'Space') { e.preventDefault(); flipCard.classList.toggle('flipped'); }
+      if (e.code === 'ArrowRight') { deckIdx = (deckIdx + 1) % deck.length; renderCard(); }
+      if (e.code === 'Escape') { modal.classList.remove('open'); }
+    });
+
+    sourceInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runTranslation, 550);
+    });
+
+    saveAndRenderVocab();
+    runTranslation();
+  </script>
+</body>
+</html>
